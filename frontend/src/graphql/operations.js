@@ -171,3 +171,47 @@ export const GET_BMI_HISTORY = gql`
     }
   }
 `;
+
+export const GET_EXERCISES = gql`
+  query GetExercises($filter: ExerciseFilterInput) {
+    getExercises(filter: $filter) {
+      id
+      name
+      muscleGroup
+      equipment
+      difficulty
+      instructions
+    }
+  }
+`;
+
+export const GET_MEALS = gql`
+  query GetMeals($filter: MealFilterInput) {
+    getMeals(filter: $filter) {
+      id
+      name
+      mealType
+      calories
+      protein
+      carbs
+      fats
+      isVegetarian
+    }
+  }
+`;
+
+export const UPDATE_ACCOUNT = gql`
+  mutation UpdateAccount($input: UpdateAccountInput!) {
+    updateAccount(input: $input) {
+      id
+      name
+      email
+    }
+  }
+`;
+
+export const CHANGE_PASSWORD = gql`
+  mutation ChangePassword($input: ChangePasswordInput!) {
+    changePassword(input: $input)
+  }
+`;

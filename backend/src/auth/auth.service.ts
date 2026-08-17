@@ -1,10 +1,16 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { User } from '../entities';
-import { RegisterInput, LoginInput, AuthPayload } from './dto/auth.dto';
+import {
+  RegisterInput,
+  LoginInput,
+  AuthPayload,
+  UpdateAccountInput,
+  ChangePasswordInput,
+} from './dto/auth.dto';
 
 const SALT_ROUNDS = 10;
 
@@ -39,5 +45,27 @@ export class AuthService {
     if (!matches) throw new UnauthorizedException('Invalid credentials');
 
     return { accessToken: this.sign(user), user };
+  }
+
+  async updateAccount(userId: number, input: UpdateAccountInput): Promise<User> {
+    if (input.email) {
+      const existing = await this.users.findOne({ where: { email: input.email } });
+      if (existing && existing.id !== userId) throw new ConflictException('Email already registered');
+    }
+    await this.users.update(userId, { name: input.name, email: input.email });
+    const updated = await this.users.findOne({ where: { id: userId } });
+    if (!updated) throw new NotFoundException('User not found');
+    return updated;
+  }
+
+  async changePassword(userId: number, input: ChangePasswordInput): Promise<boolean> {
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    const matches = await bcrypt.compare(input.currentPassword, user.passwordHash);
+    if (!matches) throw new UnauthorizedException('Current password is incorrect');
+
+    const passwordHash = await bcrypt.hash(input.newPassword, SALT_ROUNDS);
+    await this.users.update(userId, { passwordHash });
+    return true;
   }
 }

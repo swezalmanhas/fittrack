@@ -5,6 +5,10 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 import DashboardPage from './pages/DashboardPage';
+import ProgressChartsPage from './pages/ProgressChartsPage';
+import ExerciseLibraryPage from './pages/ExerciseLibraryPage';
+import MealLibraryPage from './pages/MealLibraryPage';
+import SettingsPage from './pages/SettingsPage';
 
 function PrivateRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -24,6 +28,38 @@ export default function App() {
             element={
               <PrivateRoute>
                 <ProfilePage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/progress"
+            element={
+              <PrivateRoute>
+                <ProgressChartsPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/exercises"
+            element={
+              <PrivateRoute>
+                <ExerciseLibraryPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/meals"
+            element={
+              <PrivateRoute>
+                <MealLibraryPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <PrivateRoute>
+                <SettingsPage />
               </PrivateRoute>
             }
           />

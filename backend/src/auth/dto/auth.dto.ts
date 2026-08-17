@@ -36,3 +36,25 @@ export class AuthPayload {
   @Field(() => User)
   user: User;
 }
+
+@InputType()
+export class UpdateAccountInput {
+  @Field()
+  @IsNotEmpty()
+  name: string;
+
+  @Field()
+  @IsEmail()
+  email: string;
+}
+
+@InputType()
+export class ChangePasswordInput {
+  @Field()
+  @IsNotEmpty()
+  currentPassword: string;
+
+  @Field()
+  @MinLength(8)
+  newPassword: string;
+}

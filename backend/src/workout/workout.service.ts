@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Exercise, WorkoutPlan, UserMetrics } from '../entities';
+import { FindOptionsWhere, Repository } from 'typeorm';
+import { Exercise, WorkoutPlan, UserMetrics, MuscleGroup, Equipment, Difficulty } from '../entities';
 import { buildWorkoutSplit, ExercisePoolItem } from '../fitness/workout-split';
+import { ExerciseFilterInput } from './dto/exercise-filter.input';
 
 @Injectable()
 export class WorkoutService {
@@ -50,5 +51,13 @@ export class WorkoutService {
 
   async getWorkoutPlan(userId: number): Promise<WorkoutPlan[]> {
     return this.plans.find({ where: { userId }, relations: ['exercise'], order: { day: 'ASC' } });
+  }
+
+  async getExercises(filter?: ExerciseFilterInput): Promise<Exercise[]> {
+    const where: FindOptionsWhere<Exercise> = {};
+    if (filter?.muscleGroup) where.muscleGroup = filter.muscleGroup as MuscleGroup;
+    if (filter?.equipment) where.equipment = filter.equipment as Equipment;
+    if (filter?.difficulty) where.difficulty = filter.difficulty as Difficulty;
+    return this.exercises.find({ where, order: { muscleGroup: 'ASC', name: 'ASC' } });
   }
 }

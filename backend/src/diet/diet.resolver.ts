@@ -1,8 +1,9 @@
-import { Resolver, Mutation, Query } from '@nestjs/graphql';
+import { Resolver, Mutation, Query, Args } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { DietService } from './diet.service';
 import { DietPlanResult } from './dto/diet-plan-result.type';
-import { DietPlan, User } from '../entities';
+import { MealFilterInput } from './dto/meal-filter.input';
+import { DietPlan, Meal, User } from '../entities';
 import { GqlAuthGuard } from '../common/gql-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 
@@ -19,5 +20,10 @@ export class DietResolver {
   @Query(() => [DietPlan])
   getDietPlan(@CurrentUser() user: User): Promise<DietPlan[]> {
     return this.dietService.getDietPlan(user.id);
+  }
+
+  @Query(() => [Meal])
+  getMeals(@Args('filter', { nullable: true }) filter?: MealFilterInput): Promise<Meal[]> {
+    return this.dietService.getMeals(filter);
   }
 }

@@ -1,9 +1,10 @@
-import { Resolver, Mutation, Query } from '@nestjs/graphql';
+import { Resolver, Mutation, Query, Args } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { WorkoutService } from './workout.service';
-import { WorkoutPlan, User } from '../entities';
+import { WorkoutPlan, Exercise, User } from '../entities';
 import { GqlAuthGuard } from '../common/gql-auth.guard';
 import { CurrentUser } from '../common/current-user.decorator';
+import { ExerciseFilterInput } from './dto/exercise-filter.input';
 
 @Resolver()
 @UseGuards(GqlAuthGuard)
@@ -18,5 +19,10 @@ export class WorkoutResolver {
   @Query(() => [WorkoutPlan])
   getWorkoutPlan(@CurrentUser() user: User): Promise<WorkoutPlan[]> {
     return this.workoutService.getWorkoutPlan(user.id);
+  }
+
+  @Query(() => [Exercise])
+  getExercises(@Args('filter', { nullable: true }) filter?: ExerciseFilterInput): Promise<Exercise[]> {
+    return this.workoutService.getExercises(filter);
   }
 }

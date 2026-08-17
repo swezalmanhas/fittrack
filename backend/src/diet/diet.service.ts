@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, LessThanOrEqual, Repository } from 'typeorm';
 import { Meal, DietPlan, UserMetrics } from '../entities';
 import { computeEnergy } from '../fitness/energy';
 import { buildDietPlan, MealPoolItem } from '../fitness/diet';
 import { DietPlanResult } from './dto/diet-plan-result.type';
+import { MealFilterInput } from './dto/meal-filter.input';
 
 @Injectable()
 export class DietService {
@@ -65,5 +66,17 @@ export class DietService {
 
   async getDietPlan(userId: number): Promise<DietPlan[]> {
     return this.plans.find({ where: { userId }, relations: ['meal'], order: { day: 'ASC' } });
+  }
+
+  async getMeals(filter?: MealFilterInput): Promise<Meal[]> {
+    const where: FindOptionsWhere<Meal> = {};
+    if (filter?.mealType) where.mealType = filter.mealType;
+    if (filter?.isVegetarian !== undefined && filter?.isVegetarian !== null) {
+      where.isVegetarian = filter.isVegetarian;
+    }
+    if (filter?.maxCalories !== undefined && filter?.maxCalories !== null) {
+      where.calories = LessThanOrEqual(filter.maxCalories);
+    }
+    return this.meals.find({ where, order: { mealType: 'ASC', calories: 'ASC' } });
   }
 }
