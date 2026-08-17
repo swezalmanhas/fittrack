@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+backend/schema.gql
+
+# Environment / secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/
+
+# Coverage
+coverage/
